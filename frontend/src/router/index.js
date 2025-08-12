@@ -4,6 +4,10 @@ import Devices from '../views/Devices.vue'
 import DeviceDetail from '../views/DeviceDetail.vue'
 import NetworkDevices from '../views/NetworkDevices.vue'
 import Scans from '../views/Scans.vue'
+import Licenses from '../views/Licenses.vue'
+import Alerts from '../views/Alerts.vue'
+import Reports from '../views/Reports.vue'
+import Sessions from '../views/Sessions.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -33,6 +37,26 @@ const router = createRouter({
       path: '/scans',
       name: 'Scans',
       component: Scans
+    },
+    {
+      path: '/licenses',
+      name: 'Licenses',
+      component: Licenses
+    },
+    {
+      path: '/alerts',
+      name: 'Alerts',
+      component: Alerts
+    },
+    {
+      path: '/reports',
+      name: 'Reports',
+      component: Reports
+    },
+    {
+      path: '/sessions',
+      name: 'Sessions',
+      component: Sessions
     }
   ]
 })
