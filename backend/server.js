@@ -182,6 +182,68 @@ function initializeDatabase() {
       generated_by TEXT,
       file_path TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      email TEXT,
+      role TEXT DEFAULT 'viewer', -- administrator, operator, viewer
+      status TEXT DEFAULT 'active', -- active, inactive
+      last_login DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS ssh_credentials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      hostname TEXT,
+      username TEXT NOT NULL,
+      password TEXT,
+      private_key TEXT,
+      port INTEGER DEFAULT 22,
+      auth_type TEXT DEFAULT 'password', -- password, key
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS wmi_credentials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      username TEXT NOT NULL,
+      password TEXT NOT NULL,
+      domain TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS subnets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      network TEXT NOT NULL,
+      description TEXT,
+      enabled BOOLEAN DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS scan_schedules (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      scan_type TEXT NOT NULL, -- network, wmi, netmiko
+      cron_expression TEXT NOT NULL,
+      target_range TEXT,
+      enabled BOOLEAN DEFAULT 1,
+      last_run DATETIME,
+      next_run DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS settings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category TEXT NOT NULL,
+      key TEXT NOT NULL,
+      value TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(category, key)
     )`
   ];
 
@@ -343,6 +405,52 @@ app.post('/api/scan/netmiko', (req, res) => {
   res.json({ message: 'Network device scan started' });
 });
 
+// Start SNMP scan
+app.post('/api/scan/snmp', (req, res) => {
+  const { range, community, version } = req.body;
+  if (!range) {
+    return res.status(400).json({ error: 'Network range is required' });
+  }
+
+  // Insert scan record
+  const insertScan = `INSERT INTO scan_history (scan_type, target_range, status) VALUES (?, ?, ?)`;
+  db.run(insertScan, ['snmp', range, 'running'], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    const scanId = this.lastID;
+    
+    // Start Python SNMP scanner
+    const pythonScript = path.join(__dirname, '..', 'python-probe', 'snmp_scanner.py');
+    const args = [pythonScript, range];
+    if (community) args.push(community);
+    if (version) args.push(version.toString());
+    
+    const scanner = spawn('python', args);
+
+    scanner.stdout.on('data', (data) => {
+      try {
+        const deviceData = JSON.parse(data.toString());
+        upsertNetworkDevice(deviceData);
+      } catch (e) {
+        console.log('SNMP scanner output:', data.toString());
+      }
+    });
+
+    scanner.stderr.on('data', (data) => {
+      console.error('SNMP scanner error:', data.toString());
+    });
+
+    scanner.on('close', (code) => {
+      const updateScan = `UPDATE scan_history SET status = ?, completed_at = CURRENT_TIMESTAMP WHERE id = ?`;
+      db.run(updateScan, [code === 0 ? 'completed' : 'failed', scanId]);
+    });
+
+    res.json({ message: 'SNMP scan started', scanId });
+  });
+});
+
 // Get scan history
 app.get('/api/scans', (req, res) => {
   const sql = `SELECT * FROM scan_history ORDER BY started_at DESC LIMIT 50`;
@@ -355,35 +463,7 @@ app.get('/api/scans', (req, res) => {
   });
 });
 
-// === NEW ENHANCED FEATURES API ENDPOINTS ===
-
-// Get software licenses
-app.get('/api/licenses', (req, res) => {
-  const sql = `SELECT * FROM software_licenses ORDER BY software_name`;
-  db.all(sql, [], (err, rows) => {
-    if (err) {
-      res.status(500).json({ error: err.message });
-      return;
-    }
-    res.json({ licenses: rows });
-  });
-});
-
-// Add/Update software license
-app.post('/api/licenses', (req, res) => {
-  const { software_name, license_key, license_type, seats_total, purchase_date, expiry_date, cost, vendor, notes } = req.body;
-  
-  const sql = `INSERT INTO software_licenses 
-    (software_name, license_key, license_type, seats_total, purchase_date, expiry_date, cost, vendor, notes) 
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-  
-  db.run(sql, [software_name, license_key, license_type, seats_total, purchase_date, expiry_date, cost, vendor, notes], function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json({ message: 'License added successfully', id: this.lastID });
-  });
-});
+// === ENHANCED FEATURES API ENDPOINTS ===
 
 // Get user sessions
 app.get('/api/sessions', (req, res) => {
@@ -520,6 +600,292 @@ app.get('/api/reports', (req, res) => {
       return;
     }
     res.json({ reports: rows });
+  });
+});
+
+// === SETTINGS API ENDPOINTS ===
+
+// Get all settings
+app.get('/api/settings', (req, res) => {
+  const sql = `SELECT * FROM settings ORDER BY category, key`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    
+    // Group settings by category
+    const settings = {};
+    rows.forEach(row => {
+      if (!settings[row.category]) {
+        settings[row.category] = {};
+      }
+      try {
+        settings[row.category][row.key] = JSON.parse(row.value);
+      } catch (e) {
+        settings[row.category][row.key] = row.value;
+      }
+    });
+    
+    res.json({ settings });
+  });
+});
+
+// Save all settings
+app.post('/api/settings', (req, res) => {
+  const { snmp, ssh, wmi, subnets, schedules } = req.body;
+  
+  try {
+    // Save SNMP settings
+    if (snmp) {
+      Object.keys(snmp).forEach(key => {
+        const sql = `INSERT OR REPLACE INTO settings (category, key, value, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)`;
+        db.run(sql, ['snmp', key, JSON.stringify(snmp[key])]);
+      });
+    }
+    
+    res.json({ message: 'Settings saved successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// User management endpoints
+app.get('/api/settings/users', (req, res) => {
+  const sql = `SELECT id, username, email, role, status, last_login, created_at FROM users ORDER BY username`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ users: rows });
+  });
+});
+
+app.post('/api/settings/users', (req, res) => {
+  const { username, password, email, role } = req.body;
+  
+  // In a real implementation, you'd hash the password
+  const passwordHash = password; // TODO: implement proper password hashing
+  
+  const sql = `INSERT INTO users (username, password_hash, email, role) VALUES (?, ?, ?, ?)`;
+  db.run(sql, [username, passwordHash, email, role], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'User created successfully', id: this.lastID });
+  });
+});
+
+app.delete('/api/settings/users/:id', (req, res) => {
+  const sql = `DELETE FROM users WHERE id = ?`;
+  db.run(sql, [req.params.id], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'User deleted successfully' });
+  });
+});
+
+// SSH credentials endpoints
+app.get('/api/settings/ssh-credentials', (req, res) => {
+  const sql = `SELECT id, name, hostname, username, port, auth_type, created_at FROM ssh_credentials ORDER BY name`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ credentials: rows });
+  });
+});
+
+app.post('/api/settings/ssh-credentials', (req, res) => {
+  const { name, hostname, username, password, private_key, port, auth_type } = req.body;
+  
+  const sql = `INSERT INTO ssh_credentials (name, hostname, username, password, private_key, port, auth_type) 
+               VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  db.run(sql, [name, hostname, username, password, private_key, port || 22, auth_type || 'password'], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'SSH credential created successfully', id: this.lastID });
+  });
+});
+
+app.delete('/api/settings/ssh-credentials/:id', (req, res) => {
+  const sql = `DELETE FROM ssh_credentials WHERE id = ?`;
+  db.run(sql, [req.params.id], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'SSH credential deleted successfully' });
+  });
+});
+
+// WMI credentials endpoints
+app.get('/api/settings/wmi-credentials', (req, res) => {
+  const sql = `SELECT id, name, username, domain, created_at FROM wmi_credentials ORDER BY name`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ credentials: rows });
+  });
+});
+
+app.post('/api/settings/wmi-credentials', (req, res) => {
+  const { name, username, password, domain } = req.body;
+  
+  const sql = `INSERT INTO wmi_credentials (name, username, password, domain) VALUES (?, ?, ?, ?)`;
+  db.run(sql, [name, username, password, domain], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'WMI credential created successfully', id: this.lastID });
+  });
+});
+
+app.delete('/api/settings/wmi-credentials/:id', (req, res) => {
+  const sql = `DELETE FROM wmi_credentials WHERE id = ?`;
+  db.run(sql, [req.params.id], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'WMI credential deleted successfully' });
+  });
+});
+
+// Subnets endpoints
+app.get('/api/settings/subnets', (req, res) => {
+  const sql = `SELECT * FROM subnets ORDER BY name`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ subnets: rows });
+  });
+});
+
+app.post('/api/settings/subnets', (req, res) => {
+  const { name, network, description, enabled } = req.body;
+  
+  const sql = `INSERT INTO subnets (name, network, description, enabled) VALUES (?, ?, ?, ?)`;
+  db.run(sql, [name, network, description, enabled !== false ? 1 : 0], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'Subnet created successfully', id: this.lastID });
+  });
+});
+
+app.delete('/api/settings/subnets/:id', (req, res) => {
+  const sql = `DELETE FROM subnets WHERE id = ?`;
+  db.run(sql, [req.params.id], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'Subnet deleted successfully' });
+  });
+});
+
+// Scan schedules endpoints
+app.get('/api/settings/schedules', (req, res) => {
+  const sql = `SELECT * FROM scan_schedules ORDER BY name`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ schedules: rows });
+  });
+});
+
+app.post('/api/settings/schedules', (req, res) => {
+  const { name, scan_type, cron_expression, target_range, enabled } = req.body;
+  
+  const sql = `INSERT INTO scan_schedules (name, scan_type, cron_expression, target_range, enabled) 
+               VALUES (?, ?, ?, ?, ?)`;
+  db.run(sql, [name, scan_type, cron_expression, target_range, enabled !== false ? 1 : 0], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'Schedule created successfully', id: this.lastID });
+  });
+});
+
+app.delete('/api/settings/schedules/:id', (req, res) => {
+  const sql = `DELETE FROM scan_schedules WHERE id = ?`;
+  db.run(sql, [req.params.id], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'Schedule deleted successfully' });
+  });
+});
+
+// Database management endpoints
+app.get('/api/settings/database/info', (req, res) => {
+  // Get database file size and table statistics
+  const fs = require('fs');
+  const path = require('path');
+  
+  try {
+    const dbPath = './database.db';
+    const stats = fs.statSync(dbPath);
+    const sizeInMB = (stats.size / (1024 * 1024)).toFixed(2);
+    
+    // Get table counts
+    const tables = ['devices', 'software_inventory', 'network_devices', 'scan_history', 'user_sessions'];
+    let totalRecords = 0;
+    
+    const tableStats = [];
+    let completed = 0;
+    
+    tables.forEach(table => {
+      const sql = `SELECT COUNT(*) as count FROM ${table}`;
+      db.get(sql, [], (err, row) => {
+        if (!err && row) {
+          totalRecords += row.count;
+          tableStats.push({
+            name: table,
+            count: row.count,
+            size: 'Unknown',
+            lastModified: new Date().toISOString().split('T')[0]
+          });
+        }
+        
+        completed++;
+        if (completed === tables.length) {
+          res.json({
+            info: {
+              size: `${sizeInMB} MB`,
+              totalRecords,
+              lastBackup: 'Never' // TODO: implement backup tracking
+            },
+            tables: tableStats
+          });
+        }
+      });
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/settings/database/backup', (req, res) => {
+  // TODO: Implement database backup functionality
+  res.json({ message: 'Database backup functionality not implemented yet' });
+});
+
+app.post('/api/settings/database/optimize', (req, res) => {
+  const sql = `VACUUM`;
+  db.run(sql, (err) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ message: 'Database optimized successfully' });
   });
 });
 

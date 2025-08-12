@@ -45,12 +45,12 @@
                 Scans
               </router-link>
               <router-link
-                to="/licenses"
+                to="/settings"
                 class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200 border-b-2 border-transparent"
                 active-class="text-blue-600 border-blue-600 bg-blue-50"
                 style="font-family: 'IBM Plex Sans', sans-serif;"
               >
-                Licenses
+                Settings
               </router-link>
               <router-link
                 to="/alerts"

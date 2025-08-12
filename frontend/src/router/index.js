@@ -4,7 +4,7 @@ import Devices from '../views/Devices.vue'
 import DeviceDetail from '../views/DeviceDetail.vue'
 import NetworkDevices from '../views/NetworkDevices.vue'
 import Scans from '../views/Scans.vue'
-import Licenses from '../views/Licenses.vue'
+import Settings from '../views/Settings.vue'
 import Alerts from '../views/Alerts.vue'
 import Reports from '../views/Reports.vue'
 import Sessions from '../views/Sessions.vue'
@@ -39,9 +39,9 @@ const router = createRouter({
       component: Scans
     },
     {
-      path: '/licenses',
-      name: 'Licenses',
-      component: Licenses
+      path: '/settings',
+      name: 'Settings',
+      component: Settings
     },
     {
       path: '/alerts',

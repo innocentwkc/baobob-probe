@@ -75,21 +75,57 @@ export const scanApi = {
   
   // Start network scan
   startNetworkScan: (range) => api.post('/scan/network', { range }),
+  
+  // Start SNMP scan
+  startSNMPScan: (data) => api.post('/scan/snmp', data),
 }
 
-// License API
-export const licenseApi = {
-  // Get all licenses
-  getAll: () => api.get('/licenses'),
+// Settings API
+export const settingsApi = {
+  // Get all settings
+  getAll: () => api.get('/settings'),
   
-  // Create new license
-  create: (data) => api.post('/licenses', data),
+  // Save all settings
+  saveAll: (data) => api.post('/settings', data),
   
-  // Update license
-  update: (id, data) => api.put(`/licenses/${id}`, data),
+  // User management
+  getUsers: () => api.get('/settings/users'),
+  createUser: (data) => api.post('/settings/users', data),
+  updateUser: (id, data) => api.put(`/settings/users/${id}`, data),
+  deleteUser: (id) => api.delete(`/settings/users/${id}`),
   
-  // Delete license
-  delete: (id) => api.delete(`/licenses/${id}`)
+  // SSH credentials
+  getSSHCredentials: () => api.get('/settings/ssh-credentials'),
+  createSSHCredential: (data) => api.post('/settings/ssh-credentials', data),
+  updateSSHCredential: (id, data) => api.put(`/settings/ssh-credentials/${id}`, data),
+  deleteSSHCredential: (id) => api.delete(`/settings/ssh-credentials/${id}`),
+  testSSHConnection: (id) => api.post(`/settings/ssh-credentials/${id}/test`),
+  
+  // WMI credentials
+  getWMICredentials: () => api.get('/settings/wmi-credentials'),
+  createWMICredential: (data) => api.post('/settings/wmi-credentials', data),
+  updateWMICredential: (id, data) => api.put(`/settings/wmi-credentials/${id}`, data),
+  deleteWMICredential: (id) => api.delete(`/settings/wmi-credentials/${id}`),
+  testWMIConnection: (id) => api.post(`/settings/wmi-credentials/${id}/test`),
+  
+  // Subnets
+  getSubnets: () => api.get('/settings/subnets'),
+  createSubnet: (data) => api.post('/settings/subnets', data),
+  updateSubnet: (id, data) => api.put(`/settings/subnets/${id}`, data),
+  deleteSubnet: (id) => api.delete(`/settings/subnets/${id}`),
+  
+  // Scan schedules
+  getSchedules: () => api.get('/settings/schedules'),
+  createSchedule: (data) => api.post('/settings/schedules', data),
+  updateSchedule: (id, data) => api.put(`/settings/schedules/${id}`, data),
+  deleteSchedule: (id) => api.delete(`/settings/schedules/${id}`),
+  
+  // Database management
+  getDatabaseInfo: () => api.get('/settings/database/info'),
+  backupDatabase: () => api.post('/settings/database/backup'),
+  restoreDatabase: (file) => api.post('/settings/database/restore', file),
+  optimizeDatabase: () => api.post('/settings/database/optimize'),
+  cleanupDatabase: (data) => api.post('/settings/database/cleanup', data)
 }
 
 // Alert API
