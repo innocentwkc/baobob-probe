@@ -99,35 +99,35 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <button
             @click="showNetworkScanModal = true"
-            class="btn-primary flex flex-col items-center p-6 text-center"
+            class="btn-card btn-card-primary"
           >
-            <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <span class="text-sm font-medium">Network Scan</span>
-            <span class="text-xs opacity-75">Discover devices on network</span>
+            <span class="btn-card-title">Network Scan</span>
+            <span class="btn-card-subtitle">Discover devices on network</span>
           </button>
 
           <button
             @click="showWmiProbeModal = true"
-            class="btn-secondary flex flex-col items-center p-6 text-center"
+            class="btn-card btn-card-secondary"
           >
-            <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
             </svg>
-            <span class="text-sm font-medium">WMI Probe</span>
-            <span class="text-xs opacity-75">Detailed Windows info</span>
+            <span class="btn-card-title">WMI Probe</span>
+            <span class="btn-card-subtitle">Detailed Windows info</span>
           </button>
 
           <button
             @click="showNetmikoScanModal = true"
-            class="btn-warning flex flex-col items-center p-6 text-center"
+            class="btn-card btn-card-warning"
           >
-            <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
             </svg>
-            <span class="text-sm font-medium">Network Equipment</span>
-            <span class="text-xs opacity-75">Scan routers & switches</span>
+            <span class="btn-card-title">Network Equipment</span>
+            <span class="btn-card-subtitle">Scan routers & switches</span>
           </button>
         </div>
       </div>

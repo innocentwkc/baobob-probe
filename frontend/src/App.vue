@@ -1,39 +1,46 @@
 <template>
   <div id="app" class="min-h-screen bg-gray-50">
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b border-gray-200">
+    <nav class="bg-white border-b border-gray-200 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <h1 class="text-2xl font-bold text-primary-600">Baobob Probe</h1>
+              <h1 class="text-2xl font-semibold text-gray-900" style="font-family: 'IBM Plex Sans', sans-serif;">
+                <span class="text-blue-600">Baobob</span> Probe
+              </h1>
+              <p class="text-xs text-gray-500 font-mono mt-0.5">Network Discovery Platform</p>
             </div>
-            <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+            <div class="hidden sm:ml-8 sm:flex sm:space-x-1">
               <router-link
                 to="/"
-                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
-                active-class="border-primary-500 text-primary-600"
+                class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200 border-b-2 border-transparent"
+                active-class="text-blue-600 border-blue-600 bg-blue-50"
+                style="font-family: 'IBM Plex Sans', sans-serif;"
               >
                 Dashboard
               </router-link>
               <router-link
                 to="/devices"
-                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
-                active-class="border-primary-500 text-primary-600"
+                class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200 border-b-2 border-transparent"
+                active-class="text-blue-600 border-blue-600 bg-blue-50"
+                style="font-family: 'IBM Plex Sans', sans-serif;"
               >
                 Devices
               </router-link>
               <router-link
                 to="/network-devices"
-                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
-                active-class="border-primary-500 text-primary-600"
+                class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200 border-b-2 border-transparent"
+                active-class="text-blue-600 border-blue-600 bg-blue-50"
+                style="font-family: 'IBM Plex Sans', sans-serif;"
               >
                 Network Equipment
               </router-link>
               <router-link
                 to="/scans"
-                class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
-                active-class="border-primary-500 text-primary-600"
+                class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200 border-b-2 border-transparent"
+                active-class="text-blue-600 border-blue-600 bg-blue-50"
+                style="font-family: 'IBM Plex Sans', sans-serif;"
               >
                 Scans
               </router-link>
@@ -47,10 +54,16 @@
                 <div
                   :class="[
                     'w-2 h-2 rounded-full',
-                    connectionStatus === 'connected' ? 'bg-success-500' : 'bg-danger-500'
+                    connectionStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'
                   ]"
                 ></div>
-                <span class="ml-2 text-sm text-gray-600">
+                <span 
+                  :class="[
+                    'ml-2 text-sm',
+                    connectionStatus === 'connected' ? 'text-green-700' : 'text-red-700'
+                  ]"
+                  style="font-family: 'IBM Plex Mono', monospace;"
+                >
                   {{ connectionStatus === 'connected' ? 'Connected' : 'Disconnected' }}
                 </span>
               </div>

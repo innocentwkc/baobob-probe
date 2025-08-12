@@ -36,22 +36,23 @@
             </p>
           </div>
 
-          <div class="flex justify-end space-x-3">
+          <div class="btn-toolbar justify-end">
             <button
               type="button"
               @click="$emit('update:show', false)"
-              class="btn-secondary"
+              class="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               :disabled="loading || !networkRange"
-              class="btn-primary"
+              class="btn btn-primary"
+              :class="{ loading: loading }"
             >
               <svg
                 v-if="loading"
-                class="w-4 h-4 mr-2 animate-spin"
+                class="animate-spin"
                 fill="none"
                 viewBox="0 0 24 24"
               >

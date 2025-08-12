@@ -6,15 +6,15 @@
         <h2 class="text-3xl font-bold text-gray-900">Devices</h2>
         <p class="mt-2 text-gray-600">Manage and monitor your network devices</p>
       </div>
-      <div class="flex space-x-3">
-        <button @click="refreshDevices" class="btn-secondary">
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="btn-group">
+        <button @click="refreshDevices" class="btn btn-secondary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           Refresh
         </button>
-        <button @click="showScanModal = true" class="btn-primary">
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button @click="showScanModal = true" class="btn btn-primary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           New Scan
@@ -163,8 +163,8 @@
           <h3 class="mt-2 text-sm font-medium text-gray-900">No devices found</h3>
           <p class="mt-1 text-sm text-gray-500">Start by running a network scan to discover devices.</p>
           <div class="mt-6">
-            <button @click="showScanModal = true" class="btn-primary">
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button @click="showScanModal = true" class="btn btn-primary">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               Start Network Scan
@@ -179,11 +179,11 @@
       <div class="text-sm text-gray-700">
         Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to {{ Math.min(currentPage * itemsPerPage, filteredDevices.length) }} of {{ filteredDevices.length }} results
       </div>
-      <div class="flex space-x-2">
+      <div class="btn-group">
         <button
           @click="currentPage--"
           :disabled="currentPage === 1"
-          class="btn-secondary"
+          class="btn btn-secondary"
           :class="{ 'opacity-50 cursor-not-allowed': currentPage === 1 }"
         >
           Previous
@@ -191,7 +191,7 @@
         <button
           @click="currentPage++"
           :disabled="currentPage === totalPages"
-          class="btn-secondary"
+          class="btn btn-secondary"
           :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages }"
         >
           Next

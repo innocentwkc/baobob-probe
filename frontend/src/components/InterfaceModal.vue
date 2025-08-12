@@ -96,7 +96,7 @@
         <div class="mt-6 flex justify-end">
           <button
             @click="$emit('update:show', false)"
-            class="btn-secondary"
+            class="btn btn-secondary"
           >
             Close
           </button>

@@ -2,98 +2,648 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
 @layer base {
   html {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  
+  body {
+    background: #f4f4f4;
+    min-height: 100vh;
+    color: #161616;
+  }
+  
+  /* Custom scrollbar - Carbon inspired */
+  ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #e0e0e0;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #8d8d8d;
+    border: 4px solid #e0e0e0;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6f6f6f;
+  }
+  
+  ::-webkit-scrollbar-corner {
+    background: #e0e0e0;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors duration-200;
+    @apply inline-flex items-center justify-center text-sm font-medium transition-all duration-200;
+    font-family: 'IBM Plex Sans', sans-serif;
+    border: 1px solid transparent;
+    position: relative;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: #ffffff;
+    color: #161616;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    gap: 8px; /* Space between icon and text */
+  }
+  
+  /* Ensure icons are properly sized and aligned */
+  .btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  
+  /* Small buttons */
+  .btn-sm {
+    min-height: 32px;
+    padding: 6px 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  
+  .btn-sm svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  /* Large buttons */
+  .btn-lg {
+    min-height: 56px;
+    padding: 16px 24px;
+    font-size: 16px;
+    gap: 10px;
+  }
+  
+  .btn-lg svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  /* Icon-only buttons */
+  .btn-icon-only {
+    padding: 12px;
+    min-width: 48px;
+  }
+  
+  .btn-icon-only.btn-sm {
+    padding: 6px;
+    min-width: 32px;
+  }
+  
+  .btn-icon-only.btn-lg {
+    padding: 16px;
+    min-width: 56px;
+  }
+  
+  .btn:focus {
+    outline: 2px solid #0f62fe;
+    outline-offset: -2px;
+  }
+  
+  .btn:disabled {
+    background: #c6c6c6;
+    color: #8d8d8d;
+    cursor: not-allowed;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+    background: #0f62fe;
+    color: #ffffff;
+    border-color: #0f62fe;
+  }
+  
+  .btn-primary:hover {
+    background: #0353e9;
+    border-color: #0353e9;
+  }
+  
+  .btn-primary:active {
+    background: #002d9c;
+    border-color: #002d9c;
   }
 
   .btn-secondary {
-    @apply btn bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500;
+    background: #393939;
+    color: #ffffff;
+    border-color: #393939;
+  }
+  
+  .btn-secondary:hover {
+    background: #4c4c4c;
+    border-color: #4c4c4c;
+  }
+  
+  .btn-secondary:active {
+    background: #6f6f6f;
+    border-color: #6f6f6f;
   }
 
   .btn-success {
-    @apply btn bg-success-600 text-white hover:bg-success-700 focus:ring-success-500;
+    background: #24a148;
+    color: #ffffff;
+    border-color: #24a148;
+  }
+  
+  .btn-success:hover {
+    background: #198038;
+    border-color: #198038;
+  }
+  
+  .btn-success:active {
+    background: #0e6027;
+    border-color: #0e6027;
   }
 
   .btn-warning {
-    @apply btn bg-warning-600 text-white hover:bg-warning-700 focus:ring-warning-500;
+    background: #f1c21b;
+    color: #161616;
+    border-color: #f1c21b;
+  }
+  
+  .btn-warning:hover {
+    background: #d2a106;
+    border-color: #d2a106;
+  }
+  
+  .btn-warning:active {
+    background: #b28600;
+    border-color: #b28600;
   }
 
   .btn-danger {
-    @apply btn bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500;
+    background: #da1e28;
+    color: #ffffff;
+    border-color: #da1e28;
+  }
+  
+  .btn-danger:hover {
+    background: #ba1b23;
+    border-color: #ba1b23;
+  }
+  
+  .btn-danger:active {
+    background: #750e13;
+    border-color: #750e13;
   }
 
   .card {
-    @apply bg-white shadow rounded-lg border border-gray-200;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #0f62fe;
   }
 
   .card-header {
-    @apply px-6 py-4 border-b border-gray-200;
+    @apply px-6 py-4;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f4f4f4;
+    color: #161616;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
   }
 
   .card-body {
     @apply px-6 py-4;
+    color: #161616;
   }
 
   .form-input {
-    @apply block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500;
+    @apply block w-full px-4 py-3 text-sm transition-all duration-200;
+    background: #ffffff;
+    border: 1px solid #8d8d8d;
+    color: #161616;
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 40px;
+  }
+  
+  .form-input:focus {
+    outline: 2px solid #0f62fe;
+    outline-offset: -2px;
+    border-color: #0f62fe;
+  }
+  
+  .form-input:invalid {
+    border-color: #da1e28;
+  }
+  
+  .form-input:invalid:focus {
+    outline-color: #da1e28;
+    border-color: #da1e28;
+  }
+  
+  .form-input::placeholder {
+    color: #6f6f6f;
+  }
+  
+  .form-input:disabled {
+    background: #c6c6c6;
+    color: #8d8d8d;
+    cursor: not-allowed;
   }
 
   .form-select {
-    @apply block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 bg-white;
+    @apply block w-full px-4 py-3 text-sm transition-all duration-200;
+    background: #ffffff;
+    border: 1px solid #8d8d8d;
+    color: #161616;
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 40px;
+  }
+  
+  .form-select:focus {
+    outline: 2px solid #0f62fe;
+    outline-offset: -2px;
+    border-color: #0f62fe;
+  }
+  
+  .form-select:disabled {
+    background: #c6c6c6;
+    color: #8d8d8d;
+    cursor: not-allowed;
+  }
+  
+  .form-select option {
+    background: #ffffff;
+    color: #161616;
   }
 
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center px-2 py-1 text-xs font-medium;
+    font-family: 'IBM Plex Mono', monospace;
+    border: 1px solid transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    min-height: 24px;
   }
 
   .badge-primary {
-    @apply badge bg-primary-100 text-primary-800;
+    background: #d0e2ff;
+    color: #0043ce;
+    border-color: #a6c8ff;
   }
 
   .badge-success {
-    @apply badge bg-success-100 text-success-800;
+    background: #defbe6;
+    color: #198038;
+    border-color: #a7f0ba;
   }
 
   .badge-warning {
-    @apply badge bg-warning-100 text-warning-800;
+    background: #fcf4d6;
+    color: #b28600;
+    border-color: #f1c21b;
   }
 
   .badge-danger {
-    @apply badge bg-danger-100 text-danger-800;
+    background: #ffd7d9;
+    color: #750e13;
+    border-color: #ffb3b8;
   }
 
   .badge-gray {
-    @apply badge bg-gray-100 text-gray-800;
+    background: #e0e0e0;
+    color: #161616;
+    border-color: #c6c6c6;
   }
 
   .table {
-    @apply min-w-full divide-y divide-gray-200;
+    @apply min-w-full;
+    background: #ffffff;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #e0e0e0;
+    color: #161616;
   }
 
   .table th {
-    @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50;
+    @apply px-6 py-4 text-left text-xs font-medium uppercase tracking-wider;
+    background: #f4f4f4;
+    border-bottom: 1px solid #e0e0e0;
+    color: #161616;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
   .table td {
-    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
+    @apply px-6 py-4 text-sm;
+    border-bottom: 1px solid #e0e0e0;
+    color: #161616;
+    transition: background-color 0.2s ease;
+    vertical-align: middle;
+  }
+
+  .table tbody tr {
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  
+  .table tbody tr::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #0f62fe;
+    opacity: 0;
+    transition: opacity 0.2s ease;
   }
 
   .table tbody tr:nth-child(even) {
-    @apply bg-gray-50;
+    background: #f4f4f4;
   }
 
   .table tbody tr:hover {
-    @apply bg-gray-100;
+    background: #e8f4fd;
+  }
+  
+  .table tbody tr:hover::before {
+    opacity: 1;
+  }
+  
+  /* Creative touch: subtle data visualization */
+  .table tbody tr:hover td:first-child {
+    font-weight: 600;
+  }
+  
+  /* Creative corporate touches */
+  .data-card {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .data-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    background: linear-gradient(45deg, transparent 0%, rgba(15, 98, 254, 0.03) 50%, transparent 100%);
+    pointer-events: none;
+  }
+  
+  .metric-highlight {
+    position: relative;
+  }
+  
+  .metric-highlight::before {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0f62fe 0%, #0043ce 100%);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  
+  .metric-highlight:hover::before {
+    transform: scaleX(1);
+  }
+  
+  /* Subtle grid pattern for visual interest */
+  .grid-background {
+    background-image: 
+      linear-gradient(rgba(15, 98, 254, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 98, 254, 0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  /* Progressive loading animation */
+  .loading-bar {
+    position: relative;
+    background: #e0e0e0;
+    height: 4px;
+    overflow: hidden;
+  }
+  
+  .loading-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #0f62fe, transparent);
+    animation: loading-sweep 2s infinite;
+  }
+  
+  @keyframes loading-sweep {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+  
+  /* Status indicators with subtle animation */
+  .status-dot {
+    position: relative;
+  }
+  
+  .status-dot.active::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse-ring 2s infinite;
+  }
+  
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.8);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.4);
+      opacity: 0;
+    }
+  }
+  
+  /* Micro-interactions for buttons */
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+    pointer-events: none;
+  }
+  
+  .btn:active::after {
+    width: 300px;
+    height: 300px;
+  }
+  
+  /* Button groups and spacing utilities */
+  .btn-group {
+    @apply inline-flex;
+    gap: 8px;
+  }
+  
+  .btn-group .btn {
+    margin: 0;
+  }
+  
+  /* Ensure proper alignment in flex containers */
+  .btn-toolbar {
+    @apply flex flex-wrap items-center;
+    gap: 12px;
+  }
+  
+  /* Fix for buttons in cards and modals */
+  .card .btn,
+  .modal .btn {
+    white-space: nowrap;
+  }
+  
+  /* Responsive button adjustments */
+  @media (max-width: 640px) {
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .btn-sm {
+      min-height: 36px;
+      padding: 8px 12px;
+    }
+    
+    .btn-lg {
+      min-height: 52px;
+      padding: 14px 20px;
+    }
+  }
+  
+  /* Loading state for buttons */
+  .btn.loading {
+    position: relative;
+    color: transparent !important;
+  }
+  
+  .btn.loading::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.8s linear infinite;
+  }
+  
+  @keyframes btn-spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  /* Special card-style buttons for dashboard */
+  .btn-card {
+    @apply flex flex-col items-center justify-center text-center transition-all duration-200;
+    font-family: 'IBM Plex Sans', sans-serif;
+    border: 1px solid transparent;
+    position: relative;
+    min-height: 120px;
+    padding: 24px 16px;
+    background: #ffffff;
+    color: #161616;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    gap: 8px;
+  }
+  
+  .btn-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+  
+  .btn-card svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+  }
+  
+  .btn-card .btn-card-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+  }
+  
+  .btn-card .btn-card-subtitle {
+    font-size: 12px;
+    opacity: 0.75;
+    margin: 0;
+  }
+  
+  .btn-card.btn-card-primary {
+    background: #0f62fe;
+    color: #ffffff;
+    border-color: #0f62fe;
+  }
+  
+  .btn-card.btn-card-primary:hover {
+    background: #0353e9;
+    border-color: #0353e9;
+  }
+  
+  .btn-card.btn-card-secondary {
+    background: #393939;
+    color: #ffffff;
+    border-color: #393939;
+  }
+  
+  .btn-card.btn-card-secondary:hover {
+    background: #4c4c4c;
+    border-color: #4c4c4c;
+  }
+  
+  .btn-card.btn-card-warning {
+    background: #f1c21b;
+    color: #161616;
+    border-color: #f1c21b;
+  }
+  
+  .btn-card.btn-card-warning:hover {
+    background: #d2a106;
+    border-color: #d2a106;
   }
 }

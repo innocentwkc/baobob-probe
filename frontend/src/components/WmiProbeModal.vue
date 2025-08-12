@@ -49,22 +49,23 @@
             </div>
           </div>
 
-          <div class="flex justify-end space-x-3">
+          <div class="btn-toolbar justify-end">
             <button
               type="button"
               @click="$emit('update:show', false)"
-              class="btn-secondary"
+              class="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               :disabled="loading || !ipAddress"
-              class="btn-primary"
+              class="btn btn-primary"
+              :class="{ loading: loading }"
             >
               <svg
                 v-if="loading"
-                class="w-4 h-4 mr-2 animate-spin"
+                class="animate-spin"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -79,7 +80,7 @@
                 <path
                   class="opacity-75"
                   fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 714 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
               {{ loading ? 'Probing...' : 'Start Probe' }}
