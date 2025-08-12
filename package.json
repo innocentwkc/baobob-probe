@@ -1,0 +1,19 @@
+{
+  "name": "baobob-probe",
+  "version": "1.0.0",
+  "description": "Network device discovery and inventory management system",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm run dev",
+    "start": "node backend/server.js",
+    "setup": "npm install && cd backend && npm install && cd ../frontend && npm install && cd ../python-probe && pip install -r requirements.txt"
+  },
+  "keywords": ["network", "scanner", "inventory", "lan", "discovery"],
+  "author": "Baobob Probe Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

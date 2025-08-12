@@ -1,0 +1,6 @@
+pywin32==306
+WMI==1.5.1
+netmiko==4.2.0
+python-nmap==0.7.1
+psutil==5.9.6
+requests==2.31.0
